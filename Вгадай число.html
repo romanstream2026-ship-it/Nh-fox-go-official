@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Вгадай число</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  :root {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  html {
+    min-height: 100%;
+    background: linear-gradient(180deg, #06142a, #0c2a4d 60%, #14406b);
+    background-attachment: fixed;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    text-align: center;
+    color: #eef8ff;
+    max-width: 500px;
+    min-height: min(650px, calc(100svh - 40px));
+    margin: 40px auto;
+    padding: 42px 28px;
+    border: 1px solid rgba(190,230,255,.22);
+    border-radius: 30px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(150,215,255,.28), transparent 65%),
+      linear-gradient(145deg, #14355c, #0d2441 65%, #0a1d36);
+    box-shadow:
+      0 25px 80px rgba(0,0,0,.5),
+      0 0 45px rgba(130,200,255,.12);
+    animation: appear .7s ease backwards;
+    overflow: hidden;
+  }
+
+  h1 {
+    font-size: clamp(32px, 8vw, 43px);
+    font-weight: 850;
+    letter-spacing: -1.8px;
+    margin: 20px 0 14px;
+    background: linear-gradient(110deg, #ffffff, #c4e8ff, #8fcaff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: slideDown .7s ease both;
+  }
+
+  p {
+    color: #a9c9e4;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  body > p:first-of-type {
+    margin-bottom: 18px;
+  }
+
+  #timer {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 30px;
+    background: rgba(130,200,255,.14);
+    border: 1px solid rgba(160,215,255,.3);
+    color: #c4e8ff;
+    font-weight: 800;
+    font-size: 19px;
+    font-variant-numeric: tabular-nums;
+    transition: color .3s ease, background .3s ease, border-color .3s ease;
+  }
+
+  #timer.danger {
+    color: #ffd6d6;
+    background: rgba(255,100,100,.18);
+    border-color: rgba(255,150,150,.55);
+  }
+
+  input {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    height: 68px;
+    margin: 25px auto 20px;
+    padding: 12px 20px;
+    color: #fff;
+    background: rgba(220,240,255,.08);
+    border: 2px solid rgba(160,215,255,.35);
+    border-radius: 17px;
+    outline: none;
+    font-size: 25px;
+    font-weight: 700;
+    text-align: center;
+    transition: .25s ease;
+    box-shadow: inset 0 2px 12px rgba(0,0,0,.15);
+  }
+
+  input::placeholder {
+    color: #7d9db9;
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  input:focus {
+    border-color: #9fd8ff;
+    background: rgba(130,200,255,.14);
+    box-shadow:
+      0 0 0 4px rgba(130,200,255,.18),
+      0 0 25px rgba(130,200,255,.25);
+    transform: scale(1.02);
+  }
+
+  button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: calc(50% - 18px);
+    max-width: 190px;
+    min-height: 62px;
+    padding: 14px 12px;
+    margin: 9px 6px;
+    border: 1px solid rgba(255,255,255,.3);
+    border-radius: 17px;
+    background: linear-gradient(135deg, #bfe8ff, #6fb8f2);
+    color: #062341;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: .2px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(80,160,230,.3);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  button:nth-of-type(2) {
+    background: linear-gradient(135deg, #2a4f7d, #1d3c63);
+    color: #e3f3ff;
+    border-color: rgba(190,230,255,.25);
+    box-shadow: 0 8px 22px rgba(0,0,0,.25);
+  }
+
+  button:active {
+    transform: scale(.95);
+    filter: brightness(.9);
+  }
+
+  button:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  #msg {
+    min-height: 65px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 30px 0 12px;
+    padding: 15px;
+    border-radius: 18px;
+    background: rgba(220,240,255,.08);
+    border: 1px solid rgba(190,230,255,.2);
+    color: #e6f5ff;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.4;
+    animation: messageIn .3s ease;
+  }
+
+  #tries {
+    display: inline-block;
+    min-width: 150px;
+    padding: 12px 22px;
+    margin-top: 12px;
+    border-radius: 30px;
+    background: rgba(130,200,255,.14);
+    border: 1px solid rgba(160,215,255,.3);
+    color: #c4e8ff;
+    font-weight: 700;
+    font-size: 15px;
+  }
+
+  /* Падающий снег */
+  #snow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+  }
+
+  .flake {
+    position: absolute;
+    top: -8vh;
+    color: #fff;
+    opacity: .85;
+    user-select: none;
+    animation: fall linear infinite;
+    text-shadow: 0 0 6px rgba(190,230,255,.7);
+  }
+
+  /* Сугроб, который растёт снизу */
+  #drift {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0;
+    z-index: 4;
+    pointer-events: none;
+    background: linear-gradient(180deg, #ffffff, #dff0ff);
+    opacity: .85;
+    transition: height .12s linear;
+  }
+
+  #drift::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -18px;
+    height: 19px;
+    background: radial-gradient(circle at 14px 19px, #fff 14px, transparent 15px) repeat-x;
+    background-size: 28px 19px;
+  }
+
+  /* Экран проигрыша */
+  #over {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(6,20,42,.55);
+  }
+
+  #over.show {
+    display: flex;
+    animation: messageIn .4s ease;
+  }
+
+  #over .box {
+    width: 100%;
+    max-width: 360px;
+    padding: 32px 24px 26px;
+    border-radius: 26px;
+    background: linear-gradient(145deg, #14355c, #0a1d36);
+    border: 1px solid rgba(190,230,255,.3);
+    box-shadow: 0 25px 80px rgba(0,0,0,.55);
+  }
+
+  #over h2 {
+    margin: 0 0 10px;
+    font-size: 32px;
+    letter-spacing: -1px;
+    color: #fff;
+  }
+
+  #over p {
+    margin: 0;
+  }
+
+  #over button {
+    width: 100%;
+    max-width: none;
+    margin: 22px 0 0;
+  }
+
+  @keyframes fall {
+    from { transform: translate3d(0, 0, 0) rotate(0deg); }
+    50%  { transform: translate3d(22px, 55vh, 0) rotate(180deg); }
+    to   { transform: translate3d(-12px, 112vh, 0) rotate(360deg); }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(25px) scale(.97);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-15px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes messageIn {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      transform: translateY(-3px);
+      filter: brightness(1.1);
+      box-shadow: 0 12px 30px rgba(110,190,255,.45);
+    }
+
+    button:nth-of-type(2):hover {
+      box-shadow: 0 12px 25px rgba(0,0,0,.35);
+    }
+  }
+
+  @media (max-width: 540px) {
+    body {
+      width: auto;
+      min-height: calc(100svh - 32px);
+      margin: 16px;
+      padding: 35px 20px;
+      border-radius: 25px;
+    }
+
+    h1 {
+      margin-top: 28px;
+    }
+
+    button {
+      display: flex;
+      width: 100%;
+      max-width: 350px;
+      min-height: 65px;
+      margin: 12px auto;
+      font-size: 18px;
+    }
+
+    #msg {
+      font-size: 20px;
+      margin-top: 25px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .01ms !important;
+      transition-duration: .01ms !important;
+    }
+    #snow {
+      display: none;
+    }
+  }
+</style>
+</head>
+
+<body>
+  <h1>❄️ Вгадай число</h1>
+  <p>Я загадав число від 1 до 100</p>
+
+  <div id="timer">⏱ 60 с</div>
+
+  <input id="n" type="number" placeholder="Твій варіант">
+  <br>
+
+  <button onclick="check()">Перевірити</button>
+  <button onclick="restart()">Заново</button>
+
+  <div id="msg"></div>
+  <p id="tries"></p>
+
+  <div id="snow" aria-hidden="true"></div>
+  <div id="drift" aria-hidden="true"></div>
+
+  <div id="over" role="alert">
+    <div class="box">
+      <h2>❄️ Засипало!</h2>
+      <p>Сніг заповнив увесь екран. Ти програв.</p>
+      <button onclick="restart()">Грати знову</button>
+    </div>
+  </div>
+
+<script>
+  // Скільки секунд до повного засипання снігом (можна змінювати)
+  const TOTAL = 60;
+
+  // Снегопад
+  (function () {
+    const snow = document.getElementById("snow");
+    const signs = ["❄", "❅", "❆", "•"];
+    for (let i = 0; i < 30; i++) {
+      const f = document.createElement("span");
+      f.className = "flake";
+      f.textContent = signs[i % signs.length];
+      f.style.left = Math.random() * 100 + "%";
+      f.style.fontSize = (10 + Math.random() * 16) + "px";
+      f.style.animationDuration = (8 + Math.random() * 10) + "s";
+      f.style.animationDelay = (-Math.random() * 18) + "s";
+      snow.appendChild(f);
+    }
+  })();
+
+  // Игра
+  let secret, tries, startTime, running, timerId;
+  const drift = document.getElementById("drift");
+  const timerEl = document.getElementById("timer");
+  const over = document.getElementById("over");
+
+  function tick() {
+    const elapsed = (Date.now() - startTime) / 1000;
+    const left = Math.max(0, TOTAL - elapsed);
+    drift.style.height = Math.min(100, elapsed / TOTAL * 100) + "%";
+    timerEl.textContent = "⏱ " + Math.ceil(left) + " с";
+    timerEl.classList.toggle("danger", left <= 10);
+    if (left <= 0) lose();
+  }
+
+  function lose() {
+    running = false;
+    clearInterval(timerId);
+    drift.style.height = "100%";
+    timerEl.textContent = "⏱ 0 с";
+    over.classList.add("show");
+  }
+
+  function restart() {
+    secret = Math.floor(Math.random() * 100) + 1;
+    tries = 0;
+    document.getElementById("msg").textContent = "";
+    document.getElementById("tries").textContent = "";
+    document.getElementById("n").value = "";
+    over.classList.remove("show");
+    running = true;
+    startTime = Date.now();
+    clearInterval(timerId);
+    timerId = setInterval(tick, 100);
+    tick();
+  }
+
+  function sp(n) {
+    const a = n % 10, b = n % 100;
+    if (a === 1 && b !== 11) return "спробу";
+    if (a >= 2 && a <= 4 && (b < 10 || b >= 20)) return "спроби";
+    return "спроб";
+  }
+
+  function check() {
+    if (!running) return;
+    const v = Number(document.getElementById("n").value);
+    if (!v) return;
+    tries++;
+    const diff = Math.abs(v - secret);
+    const msg = document.getElementById("msg");
+
+    if (diff === 0) {
+      running = false;
+      clearInterval(timerId);
+      const sec = Math.round((Date.now() - startTime) / 1000);
+      msg.innerHTML = "<div>🎄 Правильно!<br>Вгадав за " + tries + " " + sp(tries) + " і " + sec + " с</div>";
+    } else {
+      const status = diff <= 5 ? "🔥 Майже!" : "❌ Неправильно";
+      const hint = v < secret ? "Більше ⬆️" : "Менше ⬇️";
+      msg.innerHTML = "<div>" + status + "<br>" + hint + "</div>";
+    }
+    document.getElementById("tries").textContent = "Спроб: " + tries;
+  }
+
+  restart();
+</script>
+</body>
+</html>
